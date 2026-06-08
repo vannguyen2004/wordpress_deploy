@@ -1,0 +1,32 @@
+---
+# tasks file for nginx
+- name: Task delete nginx
+  become: True
+  ansible.builtin.apt:
+    name: "{{ service_name }}"
+    state: absent
+  when: ansible_distribution == "Ubuntu"
+  register: result
+- name: Debug
+  ansible.builtin.debug:
+    var: result
+
+- name: Update repository cache and clear downloaded package files
+  become: True
+  ansible.builtin.apt:
+    update_cache: true
+    clean: true
+
+- name: Task install nginx
+  become: True
+  ansible.builtin.apt:
+    name: "{{ service_name }}"
+    state: latest
+  when: ansible_distribution == "Ubuntu"
+
+- name: Start Nginx Service
+  become: True
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: yes

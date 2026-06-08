@@ -1,0 +1,11 @@
+vm:
+  hosts:
+    web.nguyenhv.id.vn:
+      ansible_port: 2222
+
+# vm:
+#   hosts:
+#     web.nguyenhv.id.vn:
+#     db.nguyenhv.id.vn:
+#   vars:
+#     ansible_port: 2222
