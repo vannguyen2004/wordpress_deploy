@@ -1,4 +1,0 @@
-- name: Play book main web server
-  hosts: all
-  roles:
-    - nginx

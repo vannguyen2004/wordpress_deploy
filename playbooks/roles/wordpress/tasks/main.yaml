@@ -1,0 +1,59 @@
+---
+- name: Create WordPress directory
+  file:
+    path: /var/www/wordpress
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+
+- name: Download WordPress
+  get_url:
+    url: https://wordpress.org/latest.tar.gz
+    dest: /tmp/wordpress.tar.gz
+
+- name: Extract WordPress
+  unarchive:
+    src: /tmp/wordpress.tar.gz
+    dest: /var/www
+    remote_src: yes
+
+- name: Set permissions
+  file:
+    path: /var/www/wordpress
+    owner: www-data
+    group: www-data
+    recurse: yes
+  when: not ansible_check_mode
+
+- name: Create wp-config.php from template
+  template:
+    src: wp-config.php.j2
+    dest: /var/www/wordpress/wp-config.php
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  when: not ansible_check_mode
+
+- name: Create .htaccess for security
+  copy:
+    content: |
+      # Block access to sensitive files
+      <FilesMatch "^(wp-config\.php|xmlrpc\.php|readme\.html)">
+          Order allow,deny
+          Deny from all
+      </FilesMatch>
+      
+      # Disable directory browsing
+      Options -Indexes
+    dest: /var/www/wordpress/.htaccess
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  when: not ansible_check_mode
+
+- name: Clean up temporary file
+  file:
+    path: /tmp/wordpress.tar.gz
+    state: absent
+  when: not ansible_check_mode

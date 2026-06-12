@@ -1,0 +1,78 @@
+---
+- name: Install MySQL server
+  ansible.builtin.apt:
+    name:
+      - mysql-server
+      - mysql-client
+      - python3-mysqldb
+    state: present
+
+- name: Start and enable MySQL service
+  ansible.builtin.service:
+    name: mysql
+    state: started
+    enabled: yes
+  when: not ansible_check_mode
+
+- name: Allow remote access DB
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: "^bind-address"
+    line: 'bind-address = 0.0.0.0'
+    backrefs: no
+
+- name: Restart MySQL 
+  ansible.builtin.service:
+    name: mysql
+    state: restarted
+
+- name: Create .my.cnf file for root authentication
+  ansible.builtin.copy:
+    dest: /root/.my.cnf
+    owner: root
+    group: root
+    mode: '0600'
+    content: |
+      [client]
+      user=root
+      password={{ mysql_root_password }}
+
+- name: Set MySQL root password
+  community.mysql.mysql_user:
+    name: root
+    host: localhost
+    password: "{{ mysql_root_password }}"
+    check_implicit_admin: true
+    state: present
+
+- name: Create root remote account
+  community.mysql.mysql_user:
+    name: root
+    host: "%"
+    password: "{{ mysql_root_password }}"
+    priv: "*.*:ALL,GRANT"
+    login_user: root
+    login_password: "{{ mysql_root_password }}"
+    state: present
+
+- name: Show MySql User
+  ansible.builtin.shell: |
+    mysql -Nse "SELECT user, host, plugin FROM mysql.user"
+  register: mysql_user
+
+- name: Debug
+  ansible.builtin.debug:
+    var: mysql_user
+
+- name: Create WordPress database
+  community.mysql.mysql_db:
+    name: "{{ wordpress_db_name }}"
+    state: present
+
+- name: Create WordPress database user
+  community.mysql.mysql_user:
+    name: "{{ wordpress_db_user }}"
+    password: "{{ wordpress_db_password }}"
+    priv: "{{ wordpress_db_name }}.*:ALL"
+    host: "%"
+    state: present

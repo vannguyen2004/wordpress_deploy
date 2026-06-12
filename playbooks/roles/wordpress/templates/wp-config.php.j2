@@ -1,0 +1,40 @@
+<?php
+/**
+ * WordPress configuration template
+ */
+
+// MySQL settings
+define( 'DB_NAME', '{{ wordpress_db_name }}' );
+define( 'DB_USER', '{{ wordpress_db_user }}' );
+define( 'DB_PASSWORD', '{{ wordpress_db_password }}' );
+define( 'DB_HOST', 'localhost' );
+define( 'DB_CHARSET', 'utf8' );
+define( 'DB_COLLATE', '' );
+
+// Authentication unique keys and salts
+{% for key in wp_keys %}
+define( '{{ key.name }}', '{{ key.value }}' );
+{% endfor %}
+
+// WordPress table prefix
+$table_prefix = 'wp_';
+
+// Debug mode (disable in production)
+define( 'WP_DEBUG', false );
+define( 'WP_DEBUG_LOG', false );
+define( 'WP_DEBUG_DISPLAY', false );
+
+// Memory limit
+define( 'WP_MEMORY_LIMIT', '256M' );
+define( 'WP_MAX_MEMORY_LIMIT', '512M' );
+
+// File system
+define( 'FS_METHOD', 'direct' );
+
+// Absolute path to WordPress directory
+if ( ! defined( 'ABSPATH' ) ) {
+    define( 'ABSPATH', __DIR__ . '/' );
+}
+
+// Include wp-settings.php
+require_once ABSPATH . 'wp-settings.php';

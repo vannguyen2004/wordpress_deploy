@@ -1,0 +1,15 @@
+---
+- name: Install common packages
+  apt:
+    name:
+      - curl
+      - wget
+      - git
+      - vim
+      - htop
+      - unzip
+      - software-properties-common
+      - gnupg2
+      - ca-certificates
+      - lsb-release
+    state: present
