@@ -22,7 +22,7 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-Dry run
+#Dry run
 echo -e "${YELLOW}Running dry-run...${NC}"
 ansible-playbook -i ./production_inventory/hosts.yaml playbooks/deploy-wordpress.yaml --check
 
@@ -38,7 +38,6 @@ ansible-playbook -i ./production_inventory/hosts.yaml playbooks/deploy-wordpress
 
 if [ $? -eq 0 ]; then
     echo -e "${GREEN}✓ WordPress deployed successfully!${NC}"
-    echo -e "${GREEN}Visit: http://web.nguyenhv.id.vn${NC}"
 else
     echo -e "${RED}✗ Deployment failed!${NC}"
     exit 1
