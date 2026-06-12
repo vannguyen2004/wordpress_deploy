@@ -1,7 +1,7 @@
 ---
 - name: Create WordPress directory
   file:
-    path: /var/www/wordpress
+    path: "{{ web.service.location }}"
     state: directory
     owner: www-data
     group: www-data
@@ -9,31 +9,32 @@
 
 - name: Download WordPress
   get_url:
-    url: https://wordpress.org/latest.tar.gz
-    dest: /tmp/wordpress.tar.gz
+    url: "{{ wordpress.info.wordpress_url }}"
+    dest: "{{ wordpress.info.wordpress_store }}"
 
 - name: Extract WordPress
   unarchive:
-    src: /tmp/wordpress.tar.gz
-    dest: /var/www
+    src: "{{ wordpress.info.wordpress_store }}"
+    dest: "{{ web.service.location }}"
+    extra_opts:
+      - --strip-components=1
     remote_src: yes
 
 - name: Set permissions
   file:
-    path: /var/www/wordpress
+    path: "{{ web.service.location }}"
     owner: www-data
     group: www-data
     recurse: yes
-  when: not ansible_check_mode
 
 - name: Create wp-config.php from template
   template:
     src: wp-config.php.j2
-    dest: /var/www/wordpress/wp-config.php
+    dest: "{{ web.service.location }}/wp-config.php"
     owner: www-data
     group: www-data
     mode: '0644'
-  when: not ansible_check_mode
+
 
 - name: Create .htaccess for security
   copy:
@@ -46,14 +47,12 @@
       
       # Disable directory browsing
       Options -Indexes
-    dest: /var/www/wordpress/.htaccess
-    owner: www-data
-    group: www-data
+    dest: "{{ web.service.location }}/.htaccess"
+    owner: "{{ web.service.user }}"
+    group: "{{ web.service.user }}"
     mode: '0644'
-  when: not ansible_check_mode
 
 - name: Clean up temporary file
   file:
-    path: /tmp/wordpress.tar.gz
+    path: "{{ wordpress.info.wordpress_store }}"
     state: absent
-  when: not ansible_check_mode

@@ -1,40 +1,35 @@
 ---
-- name: Uninstall Nginx
+- name: Update "{{ web.service.name }}"
   ansible.builtin.apt:
     update_cache: true
 
-    
-- name: Install Nginx
+- name: Install "{{ web.service.name }}"
   ansible.builtin.apt:
-    name: nginx
+    name: "{{ web.service.name }}"
     state: latest
 
-- name: Start and enable Nginx
+- name: Start and enable "{{ web.service.name }}"
   service:
-    name: nginx
+    name: "{{ web.service.name }}"
     state: started
     enabled: yes
-  when: not ansible_check_mode
 
 - name: Create virtual host configuration
   template:
     src: wordpress.conf.j2
-    dest: /etc/nginx/sites-available/wordpress.conf
+    dest: "/etc/nginx/sites-available/{{ domain_name }}.conf"
     mode: '0644'
-  notify: reload nginx
-  when: not ansible_check_mode
+  notify: reload "{{ web.service.name }}"
 
 - name: Enable virtual host
   file:
-    src: /etc/nginx/sites-available/wordpress.conf
-    dest: /etc/nginx/sites-enabled/wordpress.conf
+    src: "/etc/nginx/sites-available/{{ domain_name }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ domain_name }}.conf"
     state: link
-  notify: reload nginx
-  when: not ansible_check_mode
+  notify: reload "{{ web.service.name }}"
 
 - name: Remove default virtual host
   file:
     path: /etc/nginx/sites-enabled/default
     state: absent
-  notify: reload nginx
-  when: not ansible_check_mode
+  notify: reload "{{ web.service.name }}"

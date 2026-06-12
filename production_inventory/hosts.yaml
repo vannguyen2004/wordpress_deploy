@@ -2,12 +2,12 @@ all:
   children:
     web_servers:
       hosts:
-        web.nguyenhv.id.vn:
+        web:
           ansible_host: web.nguyenhv.id.vn  # Thay bằng IP thực tế
           ansible_user: vm  # Hoặc root
           ansible_become: yes
           ansible_port: 2222
-    db_servers:
-      hosts:
-        web.nguyenhv.id.vn:  # Nếu MySQL cùng server
-          ansible_host: web.nguyenhv.id.vn
+    # db_servers:
+    #   hosts:
+    #     ansible_host: db.nguyenhv.id.vn
+    #     ansible_user: vm

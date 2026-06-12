@@ -1,18 +1,14 @@
 ---
 - name: Install MySQL server
   ansible.builtin.apt:
-    name:
-      - mysql-server
-      - mysql-client
-      - python3-mysqldb
+    name: "{{ db.name_package }}"
     state: present
 
 - name: Start and enable MySQL service
   ansible.builtin.service:
-    name: mysql
+    name: "{{ db.service.name }}"
     state: started
     enabled: yes
-  when: not ansible_check_mode
 
 - name: Allow remote access DB
   ansible.builtin.lineinfile:
@@ -21,10 +17,10 @@
     line: 'bind-address = 0.0.0.0'
     backrefs: no
 
-- name: Restart MySQL 
-  ansible.builtin.service:
-    name: mysql
-    state: restarted
+# - name: Restart MySQL 
+#   ansible.builtin.service:
+#     name: mysql
+#     state: restarted
 
 - name: Create .my.cnf file for root authentication
   ansible.builtin.copy:
@@ -35,13 +31,13 @@
     content: |
       [client]
       user=root
-      password={{ mysql_root_password }}
+      password={{ db.service.authentication.mysql_root_password }}
 
 - name: Set MySQL root password
   community.mysql.mysql_user:
     name: root
-    host: localhost
-    password: "{{ mysql_root_password }}"
+    host: "{{ db.hosts.address }}"
+    password: "{{ db.service.authentication.mysql_root_password }}"
     check_implicit_admin: true
     state: present
 
@@ -49,42 +45,42 @@
   community.mysql.mysql_user:
     name: root
     host: "%"
-    password: "{{ mysql_root_password }}"
+    password: "{{ db.service.authentication.mysql_root_password }}"
     priv: "*.*:ALL,GRANT"
     login_user: root
-    login_password: "{{ mysql_root_password }}"
+    login_password: "{{ db.service.authentication.mysql_root_password }}"
     state: present
 
-- name: Show MySql User
-  ansible.builtin.shell: |
-    mysql -Nse "SELECT user, host, plugin FROM mysql.user"
-  register: mysql_user
+# - name: Show MySql User
+#   ansible.builtin.shell: |
+#     mysql -Nse "SELECT user, host, plugin FROM mysql.user"
+#   register: mysql_user
 
-- name: Debug
-  ansible.builtin.debug:
-    var: mysql_user
+# - name: Debug
+#   ansible.builtin.debug:
+#     var: mysql_user
 
 - name: Create WordPress database
   community.mysql.mysql_db:
-    name: "{{ wordpress_db_name }}"
+    name: "{{ wordpress.info.wordpress_db_name }}"
     state: present
 
-- name: Create WordPress database user
-  community.mysql.mysql_user:
-    name: "{{ wordpress_db_user }}"
-    password: "{{ wordpress_db_password }}"
-    priv: "{{ wordpress_db_name }}.*:ALL"
-    host: "%"
-    login_user: root
-    login_password: "{{ mysql_root_password }}"
-    state: present
+# - name: Create WordPress database user
+#   community.mysql.mysql_user:
+#     name: "{{ wordpress.info.wordpress_db_user }}"
+#     password: "{{ wordpress.info.wordpress_db_password }}"
+#     priv: "{{ wordpress.info.wordpress_db_name }}.*:ALL"
+#     host: "%"
+#     login_user: root
+#     login_password: "{{ db.service.authentication.mysql_root_password }}"
+#     state: present
 
 - name: Create WordPress database user for localhost
   community.mysql.mysql_user:
-    name: "{{ wordpress_db_user }}"
-    password: "{{ wordpress_db_password }}"
-    priv: "{{ wordpress_db_name }}.*:ALL"
+    name: "{{ wordpress.info.wordpress_db_user }}"
+    password: "{{ wordpress.info.wordpress_db_password }}"
+    priv: "{{ wordpress.info.wordpress_db_name }}.*:ALL"
     host: localhost
     login_user: root
-    login_password: "{{ mysql_root_password }}"
+    login_password: "{{ db.service.authentication.mysql_root_password }}"
     state: present

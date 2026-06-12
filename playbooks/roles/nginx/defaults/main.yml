@@ -1,4 +1,0 @@
----
-# defaults file for nginx
-service_name: nginx
-nginx_port: 80

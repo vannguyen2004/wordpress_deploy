@@ -1,17 +1,15 @@
 ---
 - name: Deploy WordPress Application
-  hosts: web_servers
+  hosts: all
   any_errors_fatal: true
   become: yes
-  vars_files: ./server.yaml
-
-
+  vars_files: ./config.yaml
   roles:
-    - common
-    - mysql
-    - nginx
-    - php
-    - wordpress
+    - "{{ role_ie.name[0]}}"
+    - "{{ role_ie.name[1]}}"
+    - "{{ role_ie.name[2]}}"
+    - "{{ role_ie.name[3]}}"
+    - "{{ role_ie.name[4]}}"
 
   post_tasks:
     - name: Display WordPress installation info
@@ -20,9 +18,9 @@
           - "========================================="
           - "WordPress deployed successfully!"
           - "URL: http://{{ domain_name }}"
-          - "Database: {{ wordpress_db_name }}"
-          - "DB User: {{ wordpress_db_user }}"
-          - "DB Password: {{ wordpress_db_password }}"
+          - "Database: {{ wordpress.info.wordpress_db_name }}"
+          - "DB User: {{ wordpress.info.wordpress_db_user }}"
+          - "DB Password: {{ wordpress.info.wordpress_db_password }}"
           - "========================================="
     
     - name: WordPress first install command

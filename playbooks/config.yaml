@@ -1,0 +1,65 @@
+---
+role_ie:
+  name:
+    - common
+    - mysql
+    - nginx
+    - php
+    - wordpress
+
+# Common
+common: 
+  service:
+    name:
+      - curl
+      - wget
+      - git
+      - vim
+      - htop
+      - unzip
+      - software-properties-common
+      - gnupg2
+      - ca-certificates
+      - lsb-release
+
+domain_name: "web.nguyenhv.id.vn"
+# Nginx Variables
+web: 
+  service:
+    user: www-data
+    name: nginx
+    port: 80
+    location: "/var/www/{{ domain_name }}"
+
+# Mysql Variables
+db: 
+  hosts:
+    address: localhost
+  name_package:
+    - mysql-server
+    - mysql-client
+    - python3-mysqldb
+
+  service:
+    name: mysql
+    authentication:
+      mysql_root_password: "123456789"
+      mysql_host: "localhost"
+
+# Wordpress Variables
+wordpress: 
+  info:
+    wordpress_db_name: "wordpress_2"
+    wordpress_db_user: "wpuser_2"
+    wordpress_db_password: "StrongPassword123!@#"
+    wordpress_url: "https://wordpress.org/latest.tar.gz"
+    wordpress_store: "/tmp/wordpress.tar.gz"
+
+
+# Wordpress Variables
+php:
+  version: "8.1"
+  name: "php8.1"
+
+
+      

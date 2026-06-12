@@ -10,30 +10,29 @@
 - name: Install PHP and extensions
   apt:
     name:
-      - php{{ php_version }}-fpm
-      - php{{ php_version }}-mysql
-      - php{{ php_version }}-curl
-      - php{{ php_version }}-gd
-      - php{{ php_version }}-mbstring
-      - php{{ php_version }}-xml
-      - php{{ php_version }}-xmlrpc
-      - php{{ php_version }}-soap
-      - php{{ php_version }}-intl
-      - php{{ php_version }}-zip
-      - php{{ php_version }}-bcmath
-      - php{{ php_version }}-opcache
+      - "{{ php.name }}-fpm"
+      - "{{ php.name }}-mysql"
+      - "{{ php.name }}-curl"
+      - "{{ php.name }}-gd"
+      - "{{ php.name }}-mbstring"
+      - "{{ php.name }}-xml"
+      - "{{ php.name }}-xmlrpc"
+      - "{{ php.name }}-soap"
+      - "{{ php.name }}-intl"
+      - "{{ php.name }}-zip"
+      - "{{ php.name }}-bcmath"
+      - "{{ php.name }}-opcache"
     state: present
 
 - name: Start and enable PHP-FPM
   service:
-    name: php{{ php_version }}-fpm
+    name: "{{ php.name }}-fpm"
     state: started
     enabled: yes
-  when: not ansible_check_mode
 
-- name: Configure PHP options
+- name: Configure {{ php.name }} options
   lineinfile:
-    path: /etc/php/{{ php_version }}/fpm/php.ini
+    path: /etc/php/{{ php.version }}/fpm/php.ini
     regexp: "{{ item.regexp }}"
     line: "{{ item.line }}"
   loop:
@@ -43,4 +42,3 @@
     - { regexp: '^max_execution_time', line: 'max_execution_time = 300' }
     - { regexp: '^date.timezone', line: 'date.timezone = Asia/Ho_Chi_Minh' }
   notify: restart php-fpm
-  when: not ansible_check_mode

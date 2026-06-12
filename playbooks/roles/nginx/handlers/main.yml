@@ -1,5 +1,5 @@
 ---
-- name: reload nginx
+- name: reload "{{ web.service.name }}"
   service:
-    name: nginx
+    name: "{{ web.service.name }}"
     state: reloaded

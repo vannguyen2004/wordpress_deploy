@@ -1,8 +1,0 @@
----
-domain_name: "web.nguyenhv.id.vn"
-mysql_root_password: "123456789"
-mysql_host: "localhost"
-wordpress_db_name: "wordpress"
-wordpress_db_user: "wpuser"
-wordpress_db_password: "StrongPassword123!@#"
-php_version: "8.1"
