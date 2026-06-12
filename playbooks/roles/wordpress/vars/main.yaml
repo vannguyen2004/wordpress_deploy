@@ -1,8 +1,4 @@
 ---
-wordpress_db_name: wordpress
-wordpress_db_user: wpuser
-wordpress_db_password: "{{ lookup('password', '/dev/null length=32 chars=ascii_letters,digits') }}"
-
 # WordPress security keys (auto-generated)
 wp_keys:
   - name: "AUTH_KEY"
